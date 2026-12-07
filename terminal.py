@@ -9,6 +9,7 @@ import okx.Funding as Funding
 import okx.Trade as Trade
 import okx.Finance.Savings as Savings
 import okx.MarketData as MarketData
+import okx.Finance.StakingDefi as StakingDefi
 
 
 load_dotenv()
@@ -32,6 +33,7 @@ class OkxApiInterface:
         self.trade_api = Trade.TradeAPI(API_KEY, SECRET_KEY, PASSPHRASE, use_server_time=False, flag=flag)
         self.savings_api = Savings.SavingsAPI(API_KEY, SECRET_KEY, PASSPHRASE, use_server_time=False, flag=flag)
         self.market_api = MarketData.MarketAPI(flag=flag)
+        self.staking_api = StakingDefi.StakingDefiAPI(API_KEY, SECRET_KEY, PASSPHRASE, use_server_time=False, flag=flag)
 
         self.CACHE_TTL = 300
         self.price_cache = {}
@@ -302,7 +304,10 @@ class OkxApiInterface:
         if ccy:
             params['ccy'] = ccy
 
-        result_earn_balance = self.savings_api.get_saving_balance(**params)
+        # result_earn_balance = self.savings_api.get_saving_balance(**params)
+        result_earn_balance = self.staking_api.get_offers(ccy="USDT")
+        print(result_earn_balance)
+        return
 
         if result_earn_balance.get("code") != "0":
             error_msg = result_earn_balance.get('msg', 'Unknown error')
