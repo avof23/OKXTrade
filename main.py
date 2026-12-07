@@ -178,9 +178,13 @@ class OKXEarnForm(QtWidgets.QDialog):
                 return
 
             amount_crypto = self.ui.editline_amount.text().strip().replace(',', '.')
-            if not amount_crypto and side == "purchase":
+            if not amount_crypto:
                 QMessageBox.critical(self, "Error", "Error, Please specify the order size.")
                 return
+            if float(amount_crypto) <= 0:
+                QMessageBox.critical(self, "Error", "Error The volume must be greater than zero.")
+                return
+
         elif side == "cancel":
             order_id = self.ui.editline_orderid.text().strip()
             protocoltype = self.ui.editline_type.text().strip()
@@ -191,10 +195,6 @@ class OKXEarnForm(QtWidgets.QDialog):
                 protocoltype = "defi"
 
         try:
-            if float(amount_crypto) <= 0:
-                QMessageBox.critical(self, "Error", "Error The volume must be greater than zero.")
-                return
-
             self.ui.btn_depE.setEnabled(False)
             self.ui.btn_withE.setEnabled(False)
             self.ui.btn_purS.setEnabled(False)

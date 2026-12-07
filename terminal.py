@@ -433,4 +433,5 @@ class OkxApiInterface:
         if result.get("code") != "0":
             error_msg = result.get('msg', 'Unknown error')
             raise OKXAPIError(f"Error OKX: {error_msg}")
-        return True
+        result_id = result.get("data")[0]["ordId"]
+        return result_id
