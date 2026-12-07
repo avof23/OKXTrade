@@ -394,7 +394,13 @@ class OkxApiInterface:
 
         if not data:
             return []
-        return data
+
+        return [{
+            "ticker": asset.get("ccy"),
+            "productid": asset.get("productId"),
+            "protocolType": asset.get("protocolType"),
+            "apy": asset.get("apy"),
+        } for asset in data]
 
     def send_stk_order(self, ccy, amt, ordid: str, ptype: str, side):
         """
