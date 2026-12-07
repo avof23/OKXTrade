@@ -305,7 +305,7 @@ class OkxApiInterface:
             params['ccy'] = ccy
 
         result_earn_balance = self.savings_api.get_saving_balance(**params)
-        result_earn_balance2 = self.staking_api.get_offers(ccy="POL")
+        result_earn_balance2 = self.staking_api.get_activity_orders(ccy="POL")
         result_earn_balance3 = self.savings_api.get_saving_balance(ccy="POL")
         print(result_earn_balance2)
         print(result_earn_balance3)
