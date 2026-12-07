@@ -153,9 +153,8 @@ class OKXEarnForm(QtWidgets.QDialog):
 
             self.ui.editline_symbol.setText("")
             self.ui.editline_amount.setText("")
-            self.result_message = f"Transfer successful! ID: {order_id}"
+            self.result_message = f"Operation successful! ID: {order_id}"
             self.accept()
-            QMessageBox.information(self, "Successful", "Successful place earn")
 
         except ValueError:
             QMessageBox.critical(self, "Error", "Error, The “Amount” fields must contain only numbers.")
@@ -209,7 +208,6 @@ class OKXEarnForm(QtWidgets.QDialog):
             self.ui.editline_type.setText("")
             self.result_message = f"Operattion successful! ID: {order_id}"
             self.accept()
-            QMessageBox.information(self, "Successful", "Successful place earn")
 
         except ValueError:
             QMessageBox.critical(self, "Error", "Error, The “Amount” fields must contain only numbers.")
