@@ -271,10 +271,12 @@ class OKXTradeMainWindow(QtWidgets.QMainWindow):
         # Menu Configuration
         self.ui.actionTransfer.triggered.connect(self.open_transfer)
         self.ui.actionEarn.triggered.connect(self.open_earn)
+        self.ui.actionEarn.triggered.connect(self.open_output)
 
         # Btn Configuration
         self.ui.btn_getbal.clicked.connect(self.get_ballance)
         self.ui.btn_getord.clicked.connect(self.get_orders)
+        self.ui.btn_total.clicked.connect(self.get_total)
         self.ui.btn_history.clicked.connect(lambda:  self.get_history(False))
         self.ui.btn_archive.clicked.connect(lambda: self.get_history(True))
         self.ui.btn_buy.clicked.connect(lambda: self.send_order("buy"))
@@ -290,6 +292,13 @@ class OKXTradeMainWindow(QtWidgets.QMainWindow):
 
         self.table_main = self.ui.tableWidget_main
 
+
+    def get_total(self):
+        """Получение полного баланса аккаунта"""
+        result = self.okx_client_api.get_asset_val()
+        formatted_value = str(Decimal(result).quantize(format_balance, rounding=ROUND_DOWN))
+
+        self.ui.label_totalbalance.setText(f"Total: {formatted_value}")
 
     def get_ballance(self):
         """Получение баланса с выводом в таблицу"""

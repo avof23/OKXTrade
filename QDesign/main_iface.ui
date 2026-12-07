@@ -418,6 +418,38 @@
      <string>Get History</string>
     </property>
    </widget>
+   <widget class="QLabel" name="label_totalbalance">
+    <property name="geometry">
+     <rect>
+      <x>550</x>
+      <y>20</y>
+      <width>141</width>
+      <height>51</height>
+     </rect>
+    </property>
+    <property name="font">
+     <font>
+      <pointsize>14</pointsize>
+      <bold>true</bold>
+     </font>
+    </property>
+    <property name="text">
+     <string>Total:</string>
+    </property>
+   </widget>
+   <widget class="QPushButton" name="btn_total">
+    <property name="geometry">
+     <rect>
+      <x>700</x>
+      <y>30</y>
+      <width>80</width>
+      <height>26</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Get Total</string>
+    </property>
+   </widget>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
   <widget class="QMenuBar" name="menuBar">
@@ -435,6 +467,7 @@
     </property>
     <addaction name="actionTransfer"/>
     <addaction name="actionEarn"/>
+    <addaction name="actionOutput"/>
    </widget>
    <addaction name="menuAccount"/>
   </widget>
@@ -446,6 +479,11 @@
   <action name="actionEarn">
    <property name="text">
     <string>Earn</string>
+   </property>
+  </action>
+  <action name="actionOutput">
+   <property name="text">
+    <string>Output</string>
    </property>
   </action>
  </widget>

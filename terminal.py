@@ -103,6 +103,16 @@ class OkxApiInterface:
             "balanceUSDT": float(asset.get("bal")) * self.get_ticker_price(asset.get("ccy"))
         } for asset in data]
 
+    def get_asset_val(self):
+        result_total = self.funding_api.get_asset_valuation(ccy="USDT")
+
+        if result_total.get("code") != "0":
+            error_msg = result_total.get('msg', 'Unknown error')
+            raise OKXAPIError(f"Error OKX: {error_msg}")
+
+        AssetValue = result_total.get("totalBal")
+        return AssetValue
+
     def transfer_funds(self, currency: str, amount: str, direction: str = "to_trade"):
         """
         Переводит средства между Основным и Торговым счетами.
