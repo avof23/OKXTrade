@@ -12,7 +12,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 class Ui_EarnDialog(object):
     def setupUi(self, EarnDialog):
         EarnDialog.setObjectName("EarnDialog")
-        EarnDialog.resize(516, 300)
+        EarnDialog.resize(516, 313)
         self.btn_getE = QtWidgets.QPushButton(parent=EarnDialog)
         self.btn_getE.setGeometry(QtCore.QRect(430, 210, 80, 26))
         self.btn_getE.setObjectName("btn_getE")
@@ -28,7 +28,7 @@ class Ui_EarnDialog(object):
         self.table_balearn.setColumnCount(0)
         self.table_balearn.setRowCount(0)
         self.btn_close = QtWidgets.QPushButton(parent=EarnDialog)
-        self.btn_close.setGeometry(QtCore.QRect(430, 260, 80, 26))
+        self.btn_close.setGeometry(QtCore.QRect(430, 280, 80, 26))
         self.btn_close.setObjectName("btn_close")
         self.editline_symbol = QtWidgets.QLineEdit(parent=EarnDialog)
         self.editline_symbol.setGeometry(QtCore.QRect(70, 210, 70, 26))
@@ -42,6 +42,9 @@ class Ui_EarnDialog(object):
         self.label_amount = QtWidgets.QLabel(parent=EarnDialog)
         self.label_amount.setGeometry(QtCore.QRect(150, 210, 58, 26))
         self.label_amount.setObjectName("label_amount")
+        self.btn_getS = QtWidgets.QPushButton(parent=EarnDialog)
+        self.btn_getS.setGeometry(QtCore.QRect(430, 240, 80, 26))
+        self.btn_getS.setObjectName("btn_getS")
 
         self.retranslateUi(EarnDialog)
         QtCore.QMetaObject.connectSlotsByName(EarnDialog)
@@ -55,6 +58,7 @@ class Ui_EarnDialog(object):
         self.btn_close.setText(_translate("EarnDialog", "Close"))
         self.label_symbol.setText(_translate("EarnDialog", "Symbol:"))
         self.label_amount.setText(_translate("EarnDialog", "Amount:"))
+        self.btn_getS.setText(_translate("EarnDialog", "GetStaking"))
 
 
 if __name__ == "__main__":

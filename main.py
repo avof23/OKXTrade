@@ -83,12 +83,13 @@ class OKXEarnForm(QtWidgets.QDialog):
         self.api = api_client
         self.result_message = ""
 
-        self.ui.btn_getE.clicked.connect(self.get_earn_balance)
+        self.ui.btn_getE.clicked.connect(lambda: self.get_earn_balance("save"))
+        self.ui.btn_getS.clicked.connect(lambda: self.get_earn_balance("stk"))
         self.ui.btn_depE.clicked.connect(lambda: self.earn_order("purchase"))
         self.ui.btn_withE.clicked.connect(lambda: self.earn_order("redempt"))
         self.ui.btn_close.clicked.connect(self.reject)
 
-    def get_earn_balance(self):
+    def get_earn_balance(self, type: str = "save"):
         """Получение Earn баланса с выводом в таблицу"""
         self.ui.table_balearn.clear()
 
@@ -102,7 +103,10 @@ class OKXEarnForm(QtWidgets.QDialog):
             ccy = None
 
         try:
-            data = self.api.earn_balance(ccy=ccy)
+            if type == "save":
+                data = self.api.earn_balance(ccy=ccy)
+            elif type == "stk":
+                data = self.api.staking_balance(ccy=ccy)
         except OKXAPIError as e:
             QMessageBox.critical(self, "Error", str(e))
             return
