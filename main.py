@@ -227,9 +227,9 @@ class OKXEarnForm(QtWidgets.QDialog):
         self.ui.table_balearn.clear()
 
         self.ui.table_balearn.setColumnCount(4)
-        self.ui.table_balearn.setColumnWidth(1, 50)
-        self.ui.table_balearn.setColumnWidth(2, 150)
-        self.ui.table_balearn.setColumnWidth(3, 100)
+        self.ui.table_balearn.setColumnWidth(1, 100)
+        self.ui.table_balearn.setColumnWidth(2, 50)
+        self.ui.table_balearn.setColumnWidth(3, 50)
         self.ui.table_balearn.setColumnWidth(4, 50)
         self.ui.table_balearn.setHorizontalHeaderLabels(["Ticker", "ProductID", "protocolType", "APY"])
 
@@ -249,6 +249,8 @@ class OKXEarnForm(QtWidgets.QDialog):
             for col, value in enumerate(record.values()):
                 if value is None:
                     formatted_value = ""
+                elif col == 4:
+                    formatted_value = str(Decimal(value).quantize(format_balance, rounding=ROUND_DOWN)*100)
                 else:
                     formatted_value = str(value)
                 self.ui.table_balearn.setItem(row, col, QTableWidgetItem(formatted_value))
