@@ -87,16 +87,20 @@ class OKXEarnForm(QtWidgets.QDialog):
         self.ui.btn_getS.clicked.connect(lambda: self.get_earn_balance("stk"))
         self.ui.btn_depE.clicked.connect(lambda: self.earn_order("purchase"))
         self.ui.btn_withE.clicked.connect(lambda: self.earn_order("redempt"))
+        self.ui.btn_purS.clicked.connect(lambda: self.stk_order("purchase"))
+        self.ui.btn_cancS.clicked.connect(lambda: self.stk_order("cancel"))
         self.ui.btn_close.clicked.connect(self.reject)
 
     def get_earn_balance(self, type: str = "save"):
         """Получение Earn баланса с выводом в таблицу"""
         self.ui.table_balearn.clear()
 
-        self.ui.table_balearn.setColumnCount(3)
+        self.ui.table_balearn.setColumnCount(5)
         self.ui.table_balearn.setColumnWidth(1, 150)
         self.ui.table_balearn.setColumnWidth(2, 150)
-        self.ui.table_balearn.setHorizontalHeaderLabels(["Ticker", "Amount", "Earning"])
+        self.ui.table_balearn.setColumnWidth(3, 50)
+        self.ui.table_balearn.setColumnWidth(4, 50)
+        self.ui.table_balearn.setHorizontalHeaderLabels(["Ticker", "Amount", "Earning", "Orderid", "Type"])
 
         ccy = self.ui.editline_symbol.text().strip()
         if not ccy:
@@ -160,6 +164,44 @@ class OKXEarnForm(QtWidgets.QDialog):
             self.ui.btn_depE.setEnabled(True)
             self.ui.btn_withE.setEnabled(True)
 
+
+    def stk_order(self, side: str):
+        ticker = self.ui.editline_symbol.text().strip()
+        if not ticker:
+            QMessageBox.critical(self, "Error", "Enter ticker (for example, USDT)")
+            return
+        amount_crypto = self.ui.editline_amount.text().strip().replace(',', '.')
+
+
+        if not amount_crypto:
+            QMessageBox.critical(self, "Error", "Error, Please specify the order size.")
+            return
+
+        try:
+            if float(amount_crypto) <= 0:
+                QMessageBox.critical(self, "Error", "Error The volume must be greater than zero.")
+                return
+
+            self.ui.btn_depE.setEnabled(False)
+            self.ui.btn_withE.setEnabled(False)
+
+            order_id = self.api.send_earn_order(ccy=ticker, amt=amount_crypto, side=side)
+
+            self.ui.editline_symbol.setText("")
+            self.ui.editline_amount.setText("")
+            self.result_message = f"Transfer successful! ID: {order_id}"
+            self.accept()
+            QMessageBox.information(self, "Successful", "Successful place earn")
+
+        except ValueError:
+            QMessageBox.critical(self, "Error", "Error, The “Amount” fields must contain only numbers.")
+        except OKXAPIError as e:
+            QMessageBox.critical(self, f"API Error {str(e)}")
+        except Exception as e:
+            QMessageBox.critical(self, f"System error {str(e)}")
+        finally:
+            self.ui.btn_depE.setEnabled(True)
+            self.ui.btn_withE.setEnabled(True)
 
 class OKXTradeMainWindow(QtWidgets.QMainWindow):
     """Класс основной формы приложения, связь с бизнес логикой"""

@@ -318,7 +318,9 @@ class OkxApiInterface:
         return [{
             "ticker": asset.get("ccy"),
             "amount": asset.get("amt"),
-            "earnings": asset.get("earnings")
+            "earnings": asset.get("earnings"),
+            "orderid": None,
+            "type": None,
         } for asset in data]
 
     def send_earn_order(self, ccy, amt, side):
@@ -376,6 +378,8 @@ class OkxApiInterface:
                 "ticker": asset.get("ccy"),
                 "amount": amount,
                 "earnings": earnings,
+                "orderid": asset.get("OrdId"),
+                "type": asset.get("protocolType"),
             })
 
         return result
