@@ -227,10 +227,10 @@ class OKXEarnForm(QtWidgets.QDialog):
         self.ui.table_balearn.clear()
 
         self.ui.table_balearn.setColumnCount(4)
-        self.ui.table_balearn.setColumnWidth(0, 50)
         self.ui.table_balearn.setColumnWidth(1, 50)
-        self.ui.table_balearn.setColumnWidth(2, 100)
+        self.ui.table_balearn.setColumnWidth(2, 150)
         self.ui.table_balearn.setColumnWidth(3, 100)
+        self.ui.table_balearn.setColumnWidth(4, 50)
         self.ui.table_balearn.setHorizontalHeaderLabels(["Ticker", "ProductID", "protocolType", "APY"])
 
         ccy = self.ui.editline_symbol.text().strip()
