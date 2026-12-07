@@ -8,11 +8,12 @@ from PyQt6.QtCore import QRegularExpression
 
 from QDesign.main_iface import Ui_MainWindow
 from QDesign.tranfer_iface import Ui_Dialog
+from QDesign.earn_iface import Ui_EarnDialog
 from terminal import OkxApiInterface, OKXAPIError
 
 format_balance = Decimal("0.00001")
 app_name = "OKX Trading Assistant"
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 
 class OKXTransferForm(QtWidgets.QDialog):
     """Класс окна формы для трансфера между счетами"""
@@ -66,6 +67,194 @@ class OKXTransferForm(QtWidgets.QDialog):
             QMessageBox.critical(self, "Error", str(e))
 
 
+class OKXWithdrowForm(QtWidgets.QDialog):
+    """Класс окна формы для вывода средств наружу"""
+    def __init__(self):
+        pass
+
+
+class OKXEarnForm(QtWidgets.QDialog):
+    """Класс окна формы управления Earn"""
+    def __init__(self, api_client):
+        super(OKXEarnForm, self).__init__()
+        self.ui = Ui_EarnDialog()
+        self.ui.setupUi(self)
+
+        self.api = api_client
+        self.result_message = ""
+
+        self.ui.btn_getE.clicked.connect(lambda: self.get_earn_balance("save"))
+        self.ui.btn_getS.clicked.connect(lambda: self.get_earn_balance("stk"))
+        self.ui.btn_offers.clicked.connect(self.get_offers)
+        self.ui.btn_depE.clicked.connect(lambda: self.earn_order("purchase"))
+        self.ui.btn_withE.clicked.connect(lambda: self.earn_order("redempt"))
+        self.ui.btn_purS.clicked.connect(lambda: self.stk_order("purchase"))
+        self.ui.btn_cancS.clicked.connect(lambda: self.stk_order("cancel"))
+        self.ui.btn_close.clicked.connect(self.reject)
+
+    def get_earn_balance(self, type: str = "save"):
+        """Получение Earn баланса с выводом в таблицу"""
+        self.ui.table_balearn.clear()
+
+        self.ui.table_balearn.setColumnCount(5)
+        self.ui.table_balearn.setColumnWidth(1, 150)
+        self.ui.table_balearn.setColumnWidth(2, 150)
+        self.ui.table_balearn.setColumnWidth(3, 100)
+        self.ui.table_balearn.setColumnWidth(4, 50)
+        self.ui.table_balearn.setHorizontalHeaderLabels(["Ticker", "Amount", "Earning", "Orderid", "Type"])
+
+        ccy = self.ui.editline_symbol.text().strip()
+        if not ccy:
+            ccy = None
+
+        try:
+            if type == "save":
+                data = self.api.earn_balance(ccy=ccy)
+            elif type == "stk":
+                data = self.api.staking_balance(ccy=ccy)
+        except OKXAPIError as e:
+            QMessageBox.critical(self, "Error", str(e))
+            return
+
+        self.ui.table_balearn.setRowCount(len(data))
+
+        for row, record in enumerate(data):
+            for col, value in enumerate(record.values()):
+                if value is None:
+                    formatted_value = ""
+                elif col == 1 or col == 2:
+                    formatted_value = str(Decimal(value).quantize(format_balance, rounding=ROUND_DOWN))
+                else:
+                    formatted_value = str(value)
+                self.ui.table_balearn.setItem(row, col, QTableWidgetItem(formatted_value))
+
+    def earn_order(self, side: str):
+        ticker = self.ui.editline_symbol.text().strip()
+        if not ticker:
+            QMessageBox.critical(self, "Error", "Enter ticker (for example, USDT)")
+            return
+        amount_crypto = self.ui.editline_amount.text().strip().replace(',', '.')
+
+        if not amount_crypto:
+            QMessageBox.critical(self, "Error", "Error, Please specify the order size.")
+            return
+
+        try:
+            if float(amount_crypto) <= 0:
+                QMessageBox.critical(self, "Error", "Error The volume must be greater than zero.")
+                return
+
+            self.ui.btn_depE.setEnabled(False)
+            self.ui.btn_withE.setEnabled(False)
+            self.ui.btn_purS.setEnabled(False)
+            self.ui.btn_cancS.setEnabled(False)
+
+            order_id = self.api.send_earn_order(ccy=ticker, amt=amount_crypto, side=side)
+
+            self.ui.editline_symbol.setText("")
+            self.ui.editline_amount.setText("")
+            self.result_message = f"Operation successful! ID: {order_id}"
+            self.accept()
+
+        except ValueError:
+            QMessageBox.critical(self, "Error", "Error, The “Amount” fields must contain only numbers.")
+        except OKXAPIError as e:
+            QMessageBox.critical(self, f"API Error {str(e)}")
+        except Exception as e:
+            QMessageBox.critical(self, f"System error {str(e)}")
+        finally:
+            self.ui.btn_depE.setEnabled(True)
+            self.ui.btn_withE.setEnabled(True)
+            self.ui.btn_purS.setEnabled(True)
+            self.ui.btn_cancS.setEnabled(True)
+
+    def stk_order(self, side: str):
+
+        ticker = self.ui.editline_symbol.text().strip()
+        amount_crypto = self.ui.editline_amount.text().strip().replace(',', '.')
+        order_id = self.ui.editline_orderid.text().strip()
+        protocoltype = self.ui.editline_type.text().strip()
+
+        if side == "purchase":
+            if not ticker:
+                QMessageBox.critical(self, "Error", "Enter ticker (for example, USDT)")
+                return
+
+            if not amount_crypto:
+                QMessageBox.critical(self, "Error", "Error, Please specify the order size.")
+                return
+            if float(amount_crypto) <= 0:
+                QMessageBox.critical(self, "Error", "Error The volume must be greater than zero.")
+                return
+
+        elif side == "cancel":
+            if not order_id:
+                QMessageBox.critical(self, "Error", "Error, Please specify the order ID.")
+                return
+            if not protocoltype:
+                protocoltype = "defi"
+
+        try:
+            self.ui.btn_depE.setEnabled(False)
+            self.ui.btn_withE.setEnabled(False)
+            self.ui.btn_purS.setEnabled(False)
+            self.ui.btn_cancS.setEnabled(False)
+
+            order_id = self.api.send_stk_order(ccy=ticker, amt=amount_crypto, ordid=order_id, ptype=protocoltype, side=side)
+
+            self.ui.editline_symbol.setText("")
+            self.ui.editline_amount.setText("")
+            self.ui.editline_orderid.setText("")
+            self.ui.editline_type.setText("")
+            self.result_message = f"Operattion successful! ID: {order_id}"
+            self.accept()
+
+        except ValueError:
+            QMessageBox.critical(self, "Error", "Error, The “Amount” fields must contain only numbers.")
+        except OKXAPIError as e:
+            QMessageBox.critical(self, f"API Error {str(e)}")
+        except Exception as e:
+            QMessageBox.critical(self, f"System error {str(e)}")
+        finally:
+            self.ui.btn_depE.setEnabled(True)
+            self.ui.btn_withE.setEnabled(True)
+            self.ui.btn_purS.setEnabled(True)
+            self.ui.btn_cancS.setEnabled(True)
+
+    def get_offers(self):
+        """Получение Offers по стейкингу"""
+        self.ui.table_balearn.clear()
+
+        self.ui.table_balearn.setColumnCount(4)
+        self.ui.table_balearn.setColumnWidth(0, 50)
+        self.ui.table_balearn.setColumnWidth(1, 100)
+        self.ui.table_balearn.setColumnWidth(2, 100)
+        self.ui.table_balearn.setColumnWidth(4, 50)
+        self.ui.table_balearn.setHorizontalHeaderLabels(["Ticker", "ProductID", "protocolType", "APY"])
+
+        ccy = self.ui.editline_symbol.text().strip()
+        if not ccy:
+            ccy = None
+
+        try:
+            data = self.api.get_stk_offers(ccy=ccy)
+        except OKXAPIError as e:
+            QMessageBox.critical(self, "Error", str(e))
+            return
+
+        self.ui.table_balearn.setRowCount(len(data))
+
+        for row, record in enumerate(data):
+            for col, value in enumerate(record.values()):
+                if value is None:
+                    formatted_value = ""
+                elif col == 3:
+                    formatted_value = str(Decimal(value)*100)
+                else:
+                    formatted_value = str(value)
+                self.ui.table_balearn.setItem(row, col, QTableWidgetItem(formatted_value))
+
+
 class OKXTradeMainWindow(QtWidgets.QMainWindow):
     """Класс основной формы приложения, связь с бизнес логикой"""
 
@@ -79,10 +268,15 @@ class OKXTradeMainWindow(QtWidgets.QMainWindow):
         self.ui.label_head.setText("Simple Trading Assistant for OKX Market")
         self.setWindowTitle(f"{app_name} — ver {__version__}")
 
+        # Menu Configuration
+        self.ui.actionTransfer.triggered.connect(self.open_transfer)
+        self.ui.actionEarn.triggered.connect(self.open_earn)
+
         # Btn Configuration
         self.ui.btn_getbal.clicked.connect(self.get_ballance)
         self.ui.btn_getord.clicked.connect(self.get_orders)
-        self.ui.btn_transfer.clicked.connect(self.open_transfer)
+        self.ui.btn_history.clicked.connect(lambda:  self.get_history(False))
+        self.ui.btn_archive.clicked.connect(lambda: self.get_history(True))
         self.ui.btn_buy.clicked.connect(lambda: self.send_order("buy"))
         self.ui.btn_sell.clicked.connect(lambda: self.send_order("sell"))
         self.ui.btn_exit.clicked.connect(QtWidgets.QApplication.instance().quit)
@@ -195,6 +389,52 @@ class OKXTradeMainWindow(QtWidgets.QMainWindow):
             cancel_btn.clicked.connect(lambda checked, t=ordticker, oid=ordid: self.on_cancel_clicked(t, oid))
             self.table_main.setCellWidget(row, 8, cancel_btn)
 
+    def get_history(self, is_archive: bool = False):
+        """Получение итории всех ордеров за период с выводом в таблицу"""
+        self.table_main.clear()
+
+        self.table_main.setColumnCount(10)
+        self.table_main.setColumnWidth(0, 50)
+        self.table_main.setColumnWidth(1, 150)
+        self.table_main.setColumnWidth(2, 50)
+        self.table_main.setColumnWidth(3, 80)
+        self.table_main.setColumnWidth(4, 80)
+        self.table_main.setColumnWidth(5, 100)
+        self.table_main.setColumnWidth(6, 80)
+        self.table_main.setColumnWidth(7, 50)
+        self.table_main.setColumnWidth(8, 50)
+        self.table_main.setColumnWidth(9, 100)
+        self.table_main.setHorizontalHeaderLabels(["OrdId", "Date-Time", "side", "Instrument",
+                                                   "Type", "Price", "Amount", "Size",
+                                                   "State", "Fee"])
+
+        try:
+            data = self.okx_client_api.get_history(is_archive)
+
+        except OKXAPIError as e:
+            self.ui.statusbar.setStyleSheet("color: red;")
+            self.ui.statusbar.showMessage(str(e))
+            return
+
+        except Exception as e:
+            self.ui.statusbar.setStyleSheet("color: red;")
+            self.ui.statusbar.showMessage(f"System error: {str(e)}")
+            return
+
+        self.ui.statusbar.setStyleSheet("color: green;")
+        self.ui.statusbar.showMessage(f"Successful get history", 5000)
+        self.table_main.setRowCount(len(data))
+
+        for row, record in enumerate(data):
+            for col, value in enumerate(record.values()):
+                if value is None:
+                    formatted_value = ""
+                elif col == 5 or col == 6:
+                    formatted_value = str(Decimal(value).quantize(format_balance, rounding=ROUND_DOWN))
+                else:
+                    formatted_value = str(value)
+                self.table_main.setItem(row, col, QTableWidgetItem(formatted_value))
+
     def send_order(self, side: str):
         """Размещение нового ордера в SPOPT торговле"""
         ticker = self.ui.editline_ticker.text().strip()
@@ -271,6 +511,14 @@ class OKXTradeMainWindow(QtWidgets.QMainWindow):
         transfer_form = OKXTransferForm(self.okx_client_api)
         if transfer_form.exec() == QtWidgets.QDialog.DialogCode.Accepted:
             status_result = transfer_form.result_message
+            self.ui.statusbar.setStyleSheet("color: blue;")
+            self.ui.statusbar.showMessage(status_result, 5000)
+
+    def open_earn(self):
+        """Метод открывает окно управления Earn"""
+        earn_form = OKXEarnForm(self.okx_client_api)
+        if earn_form.exec() == QtWidgets.QDialog.DialogCode.Accepted:
+            status_result = earn_form.result_message
             self.ui.statusbar.setStyleSheet("color: blue;")
             self.ui.statusbar.showMessage(status_result, 5000)
 

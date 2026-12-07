@@ -7,7 +7,9 @@ from dotenv import load_dotenv
 import okx.Account as Account
 import okx.Funding as Funding
 import okx.Trade as Trade
+import okx.Finance.Savings as Savings
 import okx.MarketData as MarketData
+import okx.Finance.StakingDefi as StakingDefi
 
 
 load_dotenv()
@@ -29,7 +31,9 @@ class OkxApiInterface:
         self.account_api = Account.AccountAPI(API_KEY, SECRET_KEY, PASSPHRASE, use_server_time=False, flag=flag)
         self.funding_api = Funding.FundingAPI(API_KEY, SECRET_KEY, PASSPHRASE, use_server_time=False, flag=flag)
         self.trade_api = Trade.TradeAPI(API_KEY, SECRET_KEY, PASSPHRASE, use_server_time=False, flag=flag)
+        self.savings_api = Savings.SavingsAPI(API_KEY, SECRET_KEY, PASSPHRASE, use_server_time=False, flag=flag)
         self.market_api = MarketData.MarketAPI(flag=flag)
+        self.staking_api = StakingDefi.StakingDefiAPI(API_KEY, SECRET_KEY, PASSPHRASE, use_server_time=False, flag=flag)
 
         self.CACHE_TTL = 300
         self.price_cache = {}
@@ -135,6 +139,44 @@ class OkxApiInterface:
 
         return None
 
+    def get_history(self, archive: bool = False) -> list:
+        """Получить доступную историю ордеров"""
+        if archive:
+            result_history_data = self.trade_api.get_orders_history_archive(instType="SPOT")
+        else:
+            result_history_data = self.trade_api.get_orders_history(instType="SPOT")
+
+        if result_history_data.get("code") != "0":
+            error_msg = result_history_data.get('msg', 'Unknown error')
+            raise OKXAPIError(f"Error OKX: {error_msg}")
+
+        data = result_history_data.get("data")
+        if not data:
+            return []
+
+        parsed_history = []
+
+        for order in data:
+            c_time_ms = int(order.get("cTime", 0))
+            date_str = datetime.fromtimestamp(c_time_ms / 1000.0).strftime("%Y-%m-%d %H:%M:%S") if c_time_ms > 0 else ""
+            price = float(order.get("fillPx", 0)) if order.get("fillPx") else 0.0
+            amount = float(order.get("fillSz", 0)) if order.get("fillSz") else 0.0
+
+            parsed_history.append({
+                "ordId": order.get("ordId"),
+                "cTime": date_str,
+                "side": order.get("side"),
+                "instId": order.get("instId"),
+                "ordType": order.get("ordType"),
+                "fillPx": price,
+                "fillSz": amount,
+                "sz": order.get("sz"),
+                "state": order.get("state"),
+                "fee": order.get("fee")
+            })
+
+        return parsed_history
+
     def place_spot_order(self, inst_id: str, side: str, ord_type: str, amount_str: str, price_str=None, is_usdt=False):
         """
         Отправляет SPOT ордер.
@@ -225,3 +267,176 @@ class OkxApiInterface:
             error_msg = result_cancel.get('msg', 'Unknown error')
             raise OKXAPIError(f"Error OKX: {error_msg}")
         return True
+
+    def execute_withdrawal(self, ccy, amt, to_addr, chain):
+        """
+        Вывод средств на внешний кошелек (On-Chain) из Белого Списка OKX.
+
+        :param ccy: Монета, например 'USDT' или 'BTC'
+        :param amt: Сумма вывода в виде строки, например '100'
+        :param to_addr: Адрес назначения из вашего Белого Списка
+        :param chain: Точное название сети OKX, например 'USDT-TRC20', 'USDT-ERC20' или 'USDT-Arbitrum One'
+        """
+        result = self.trade_api.withdrawal(
+            ccy=ccy,
+            amt=str(amt),
+            dest="4",  # "4" = On-chain вывод на внешний адрес
+            toAddr=to_addr,
+            chain=chain,
+            fee="1"  # Минимальная комиссия (для USDT TRC20 обычно "1").
+            # Можно передать значение комиссии сети или опустить, если OKX берет по умолчанию.
+        )
+
+        if result.get("code") != "0":
+            error_msg = result.get('msg', 'Unknown error')
+            raise OKXAPIError(f"Error OKX: {error_msg}")
+        return True
+
+    def earn_balance(self, ccy=None):
+        """
+        Получить текущие балансы и начисленные проценты в Simple Earn (Savings).
+
+        :param ccy: Необязательный параметр. Символ конкретной монеты, например 'USDT'.
+                    Если не указать (None), вернет балансы по всем имеющимся монетам в Earn.
+        :return: Словарь с ответом API OKX
+        """
+        params = {}
+        if ccy:
+            params['ccy'] = ccy
+
+        result_earn_balance = self.savings_api.get_saving_balance(**params)
+
+        if result_earn_balance.get("code") != "0":
+            error_msg = result_earn_balance.get('msg', 'Unknown error')
+            raise OKXAPIError(f"Error OKX: {error_msg}")
+
+        data = result_earn_balance.get("data")
+
+        if not data:
+            return []
+
+        return [{
+            "ticker": asset.get("ccy"),
+            "amount": asset.get("amt"),
+            "earnings": asset.get("earnings"),
+            "orderid": None,
+            "type": None,
+        } for asset in data]
+
+    def send_earn_order(self, ccy, amt, side):
+        """
+        Вложить/Вывести активы в Simple Earn (Flexible)
+
+        :param ccy: Монета
+        :param amt: Сумма в виде строки
+        :param side: Направление операции purchase/redempt
+        """
+        result = self.savings_api.savings_purchase_redemption(
+            ccy=ccy,
+            amt=str(amt),
+            side=side,  # "purchase" = положить в стейкинг, "redempt" = изъять из стейкинга
+            rate="1.00"  # Минимальная процентная ставка APY
+        )
+
+        if result.get("code") != "0":
+            error_msg = result.get('msg', 'Unknown error')
+            raise OKXAPIError(f"Error OKX: {error_msg}")
+        return True
+
+    def staking_balance(self, ccy=None):
+        """
+        Получить текущие балансы и начисленные проценты в Staking onhain Earn.
+
+        :param ccy: Необязательный параметр. Символ конкретной монеты, например 'USDT'.
+                    Если не указать (None), вернет балансы по всем имеющимся монетам в Earn.
+        :return: Словарь с ответом API OKX
+        """
+        params = {}
+        if ccy:
+            params['ccy'] = ccy
+
+        result_stk_balance = self.staking_api.get_activity_orders(**params)
+
+        if result_stk_balance.get("code") != "0":
+            error_msg = result_stk_balance.get('msg', 'Unknown error')
+            raise OKXAPIError(f"Error OKX: {error_msg}")
+
+        data = result_stk_balance.get("data")
+
+        if not data:
+            return []
+
+        result = []
+        for asset in data:
+            invest_list = asset.get("investData") or []
+            earning_list = asset.get("earningData") or []
+
+            amount = invest_list[0].get("amt") if invest_list else None
+            earnings = earning_list[0].get("earnings") if earning_list else None
+
+            result.append({
+                "ticker": asset.get("ccy"),
+                "amount": amount,
+                "earnings": earnings,
+                "orderid": asset.get("ordId"),
+                "type": asset.get("protocolType"),
+            })
+
+        return result
+
+    def get_stk_offers(self, ccy=None):
+        params = {}
+        if ccy:
+            params['ccy'] = ccy
+
+        result_offers = self.staking_api.get_offers(**params)
+        data = result_offers.get("data")
+
+        if not data:
+            return []
+
+        return [{
+            "ticker": asset.get("ccy"),
+            "productid": asset.get("productId"),
+            "protocolType": asset.get("protocolType"),
+            "apy": asset.get("apy"),
+        } for asset in data]
+
+    def send_stk_order(self, ccy, amt, ordid: str, ptype: str, side):
+        """
+        Вложить/Вывести активы в Simple Earn (Flexible)
+
+        :param ccy: Монета
+        :param amt: Сумма в виде строки
+        :param ordid: ID ордеоа для отмены размешенного стейкинга, Product ID для размещения
+        :param ptype: Protocol Type для отмены размещенного ордера
+        :param side: Направление операции purchase/cancel
+        """
+
+        result = {"code": "-1"}
+
+        if side == "cancel":
+            result = self.staking_api.cancel(
+                ordId=ordid,
+                protocolType=ptype
+            )
+
+        if side == "purchase":
+            result = self.staking_api.purchase(
+                productId=ordid,
+                investData=[{
+                    "ccy": ccy,
+                    "amt": amt
+                }]
+            )
+
+        if result.get("code") != "0":
+            error_msg = result.get('msg', 'Unknown error')
+            raise OKXAPIError(f"Error OKX: {error_msg}")
+
+        data = result.get("data", [])
+        if data:
+            trans_id = data[0].get("ordId")
+            return trans_id
+
+        return None
