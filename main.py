@@ -85,6 +85,7 @@ class OKXEarnForm(QtWidgets.QDialog):
 
         self.ui.btn_getE.clicked.connect(lambda: self.get_earn_balance("save"))
         self.ui.btn_getS.clicked.connect(lambda: self.get_earn_balance("stk"))
+        self.ui.btn_offers.clicked.connect(self.get_offers)
         self.ui.btn_depE.clicked.connect(lambda: self.earn_order("purchase"))
         self.ui.btn_withE.clicked.connect(lambda: self.earn_order("redempt"))
         self.ui.btn_purS.clicked.connect(lambda: self.stk_order("purchase"))
@@ -145,6 +146,8 @@ class OKXEarnForm(QtWidgets.QDialog):
 
             self.ui.btn_depE.setEnabled(False)
             self.ui.btn_withE.setEnabled(False)
+            self.ui.btn_purS.setEnabled(False)
+            self.ui.btn_cancS.setEnabled(False)
 
             order_id = self.api.send_earn_order(ccy=ticker, amt=amount_crypto, side=side)
 
@@ -163,19 +166,29 @@ class OKXEarnForm(QtWidgets.QDialog):
         finally:
             self.ui.btn_depE.setEnabled(True)
             self.ui.btn_withE.setEnabled(True)
-
+            self.ui.btn_purS.setEnabled(True)
+            self.ui.btn_cancS.setEnabled(True)
 
     def stk_order(self, side: str):
-        ticker = self.ui.editline_symbol.text().strip()
-        if not ticker:
-            QMessageBox.critical(self, "Error", "Enter ticker (for example, USDT)")
-            return
-        amount_crypto = self.ui.editline_amount.text().strip().replace(',', '.')
 
+        if side == "purchase":
+            ticker = self.ui.editline_symbol.text().strip()
+            if not ticker:
+                QMessageBox.critical(self, "Error", "Enter ticker (for example, USDT)")
+                return
 
-        if not amount_crypto:
-            QMessageBox.critical(self, "Error", "Error, Please specify the order size.")
-            return
+            amount_crypto = self.ui.editline_amount.text().strip().replace(',', '.')
+            if not amount_crypto and side == "purchase":
+                QMessageBox.critical(self, "Error", "Error, Please specify the order size.")
+                return
+        elif side == "cancel":
+            order_id = self.ui.editline_orderid.text().strip()
+            protocoltype = self.ui.editline_type.text().strip()
+            if not order_id:
+                QMessageBox.critical(self, "Error", "Error, Please specify the order ID.")
+                return
+            if not protocoltype:
+                protocoltype = "defi"
 
         try:
             if float(amount_crypto) <= 0:
@@ -184,11 +197,15 @@ class OKXEarnForm(QtWidgets.QDialog):
 
             self.ui.btn_depE.setEnabled(False)
             self.ui.btn_withE.setEnabled(False)
+            self.ui.btn_purS.setEnabled(False)
+            self.ui.btn_cancS.setEnabled(False)
 
-            order_id = self.api.send_earn_order(ccy=ticker, amt=amount_crypto, side=side)
+            order_id = self.api.send_stk_order(ccy=ticker, amt=amount_crypto, ordid=order_id, ptype=protocoltype, side=side)
 
             self.ui.editline_symbol.setText("")
             self.ui.editline_amount.setText("")
+            self.ui.editline_orderid.setText("")
+            self.ui.editline_type.setText("")
             self.result_message = f"Transfer successful! ID: {order_id}"
             self.accept()
             QMessageBox.information(self, "Successful", "Successful place earn")
@@ -202,6 +219,40 @@ class OKXEarnForm(QtWidgets.QDialog):
         finally:
             self.ui.btn_depE.setEnabled(True)
             self.ui.btn_withE.setEnabled(True)
+            self.ui.btn_purS.setEnabled(True)
+            self.ui.btn_cancS.setEnabled(True)
+
+    def get_offers(self):
+        """Получение Offers по стейкингу"""
+        self.ui.table_balearn.clear()
+
+        self.ui.table_balearn.setColumnCount(4)
+        self.ui.table_balearn.setColumnWidth(1, 50)
+        self.ui.table_balearn.setColumnWidth(2, 50)
+        self.ui.table_balearn.setColumnWidth(3, 50)
+        self.ui.table_balearn.setColumnWidth(4, 50)
+        self.ui.table_balearn.setHorizontalHeaderLabels(["Ticker", "ProductID", "protocolType", "APY"])
+
+        ccy = self.ui.editline_symbol.text().strip()
+        if not ccy:
+            ccy = None
+
+        try:
+            data = self.api.get_stk_offers(ccy=ccy)
+        except OKXAPIError as e:
+            QMessageBox.critical(self, "Error", str(e))
+            return
+
+        self.ui.table_balearn.setRowCount(len(data))
+
+        for row, record in enumerate(data):
+            for col, value in enumerate(record.values()):
+                if value is None:
+                    formatted_value = ""
+                else:
+                    formatted_value = str(value)
+                self.ui.table_balearn.setItem(row, col, QTableWidgetItem(formatted_value))
+
 
 class OKXTradeMainWindow(QtWidgets.QMainWindow):
     """Класс основной формы приложения, связь с бизнес логикой"""

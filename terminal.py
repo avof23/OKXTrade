@@ -355,7 +355,7 @@ class OkxApiInterface:
         if ccy:
             params['ccy'] = ccy
 
-        result_stk_balance = self.staking_api.get_activity_orders()
+        result_stk_balance = self.staking_api.get_activity_orders(**params)
 
         if result_stk_balance.get("code") != "0":
             error_msg = result_stk_balance.get('msg', 'Unknown error')
@@ -378,8 +378,48 @@ class OkxApiInterface:
                 "ticker": asset.get("ccy"),
                 "amount": amount,
                 "earnings": earnings,
-                "orderid": asset.get("OrdId"),
+                "orderid": asset.get("ordId"),
                 "type": asset.get("protocolType"),
             })
 
         return result
+
+    def get_stk_offers(self, ccy=None):
+        params = {}
+        if ccy:
+            params['ccy'] = ccy
+        result = self.staking_api.get_offers(**params)
+
+
+    def send_stk_order(self, ccy, amt, ordid: str, ptype: str, side):
+        """
+        Вложить/Вывести активы в Simple Earn (Flexible)
+
+        :param ccy: Монета
+        :param amt: Сумма в виде строки
+        :param ordid: ID ордеоа для отмены размешенного стейкинга, Product ID для размещения
+        :param ptype: Protocol Type для отмены размещенного ордера
+        :param side: Направление операции purchase/cancel
+        """
+
+        result = {"code": "-1"}
+
+        if side == "cancel":
+            result = self.staking_api.cancel(
+                ordId=ordid,
+                protocolType=ptype
+            )
+
+        if side == "purchase":
+            result = self.staking_api.purchase(
+                productId=ordid,
+                investData=[{
+                    "ccy": ccy,
+                    "amt": amt
+                }]
+            )
+
+        if result.get("code") != "0":
+            error_msg = result.get('msg', 'Unknown error')
+            raise OKXAPIError(f"Error OKX: {error_msg}")
+        return True
