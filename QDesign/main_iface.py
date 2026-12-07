@@ -161,9 +161,11 @@ class Ui_MainWindow(object):
         self.actionEarn.setObjectName("actionEarn")
         self.actionOutput = QtGui.QAction(parent=MainWindow)
         self.actionOutput.setObjectName("actionOutput")
+        self.actionWithdrawal = QtGui.QAction(parent=MainWindow)
+        self.actionWithdrawal.setObjectName("actionWithdrawal")
         self.menuAccount.addAction(self.actionTransfer)
         self.menuAccount.addAction(self.actionEarn)
-        self.menuAccount.addAction(self.actionOutput)
+        self.menuAccount.addAction(self.actionWithdrawal)
         self.menuBar.addAction(self.menuAccount.menuAction())
 
         self.retranslateUi(MainWindow)
@@ -197,6 +199,7 @@ class Ui_MainWindow(object):
         self.actionTransfer.setText(_translate("MainWindow", "Transfer"))
         self.actionEarn.setText(_translate("MainWindow", "Earn"))
         self.actionOutput.setText(_translate("MainWindow", "Output"))
+        self.actionWithdrawal.setText(_translate("MainWindow", "Withdrawal"))
 
 
 if __name__ == "__main__":

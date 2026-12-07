@@ -288,24 +288,28 @@ class OkxApiInterface:
         :param ccy: Монета, например 'USDT' или 'BTC'
         :param amt: Сумма вывода в виде строки, например '100'
         :param to_addr: Адрес назначения из вашего Белого Списка
-        :param chain: Точное название сети OKX, например 'USDT-TRC20', 'USDT-ERC20' или 'USDT-Arbitrum One'
+        :param chain: Точное название сети OKX, например 'USDT-TRC20', 'USDT-ERC20'
         """
-        # result = self.trade_api.withdrawal(
+        print(f"ccy:{ccy} amt:{amt} to_addr:{to_addr} chain:{chain}")
+        # result = self.funding_api.withdrawal(
         #     ccy=ccy,
         #     amt=str(amt),
-        #     dest="4",  # "4" = On-chain вывод на внешний адрес
+        #     dest="4",  # "4" = On-chain withdrawal to external address
         #     toAddr=to_addr,
-        #     chain=chain,
-        #     fee="1"  # Минимальная комиссия (для USDT TRC20 обычно "1").
-        #     # Можно передать значение комиссии сети или опустить, если OKX берет по умолчанию.
+        #     chain=chain
         # )
-        result = self.funding_api.get_withdrawal_history()
-        print(result)
-        if result.get("code") != "0":
-            error_msg = result.get('msg', 'Unknown error')
-            raise OKXAPIError(f"Error OKX: {error_msg}")
+        # result = self.funding_api.get_withdrawal_history()
+        # print(result)
+        # if result.get("code") != "0":
+        #     error_msg = result.get('msg', 'Unknown error')
+        #     raise OKXAPIError(f"Error OKX: {error_msg}")
+        #
+        # data = result.get("data", [])
+        # if data:
+        #     wd_id = data[0].get("wdId")
+        #     return wd_id
 
-        return True
+        return None
 
     def earn_balance(self, ccy=None):
         """

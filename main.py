@@ -9,12 +9,13 @@ from PyQt6.QtCore import QRegularExpression
 from QDesign.main_iface import Ui_MainWindow
 from QDesign.tranfer_iface import Ui_Dialog
 from QDesign.earn_iface import Ui_EarnDialog
+from QDesign.withdraw_iface import Ui_WithdrawDialog
 from terminal import OkxApiInterface, OKXAPIError
 
 format_balance = Decimal("0.00001")
 format_total = Decimal("0.01")
 app_name = "OKX Trading Assistant"
-__version__ = "1.3.0"
+__version__ = "1.4.0"
 
 class OKXTransferForm(QtWidgets.QDialog):
     """Класс окна формы для трансфера между счетами"""
@@ -70,8 +71,48 @@ class OKXTransferForm(QtWidgets.QDialog):
 
 class OKXWithdrowForm(QtWidgets.QDialog):
     """Класс окна формы для вывода средств наружу"""
-    def __init__(self):
-        pass
+    def __init__(self, api_client):
+        super(OKXWithdrowForm, self).__init__()
+        self.ui = Ui_WithdrawDialog()
+        self.ui.setupUi(self)
+
+        self.api = api_client
+        self.result_message = ""
+
+        self.ui.btn_withdraw.clicked.connect(self.send_withdrawal)
+        self.ui.btn_cancel.clicked.connect(self.reject)
+
+    def send_withdrawal(self):
+        ccy = self.ui.editline_ccy.text().strip()
+        if not ccy:
+            QMessageBox.critical(self, "Error", "Enter ticker (for example, USDT)")
+            return
+
+        amount_crypto = self.ui.editline_amount.text().strip().replace(',', '.')
+        if not amount_crypto:
+            QMessageBox.critical(self, "Error", "Error, Please specify the order size.")
+            return
+        if float(amount_crypto) <= 0:
+            QMessageBox.critical(self, "Error", "Error The volume must be greater than zero.")
+            return
+
+        to_address = self.ui.editline_addr.text().strip()
+        if not to_address:
+            QMessageBox.critical(self, "Error", "Enter Address Wallet to transfer and check!")
+            return
+
+        chain = self.ui.editline_chain.text().strip()
+        if not chain:
+            QMessageBox.critical(self, "Error", "Enter Chain correct (for example USDT-TRC20")
+            return
+
+        try:
+            wd_id = self.api.execute_withdrawal(ccy, amount_crypto, to_address, chain)
+            self.result_message = f"Transfer successful! ID: {wd_id}"
+            self.accept()
+        except OKXAPIError as e:
+            QMessageBox.critical(self, "Error", str(e))
+            return
 
 
 class OKXEarnForm(QtWidgets.QDialog):
@@ -272,7 +313,7 @@ class OKXTradeMainWindow(QtWidgets.QMainWindow):
         # Menu Configuration
         self.ui.actionTransfer.triggered.connect(self.open_transfer)
         self.ui.actionEarn.triggered.connect(self.open_earn)
-        self.ui.actionOutput.triggered.connect(self.open_output)
+        self.ui.actionWithdrawal.triggered.connect(self.open_withdrawal)
 
         # Btn Configuration
         self.ui.btn_getbal.clicked.connect(self.get_ballance)
@@ -532,8 +573,13 @@ class OKXTradeMainWindow(QtWidgets.QMainWindow):
             self.ui.statusbar.setStyleSheet("color: blue;")
             self.ui.statusbar.showMessage(status_result, 5000)
 
-    def open_output(self):
-        self.okx_client_api.execute_withdrawal(1,1,1,1)
+    def open_withdrawal(self):
+        """Метод открывает окно управления Withdrawal"""
+        withdraw_form = OKXWithdrowForm(self.okx_client_api)
+        if withdraw_form.exec() == QtWidgets.QDialog.DialogCode.Accepted:
+            status_result = withdraw_form.result_message
+            self.ui.statusbar.setStyleSheet("color: blue;")
+            self.ui.statusbar.showMessage(status_result, 5000)
 
     def on_cancel_clicked(self, ticker: str, order_id: str):
         """Обработчик нажатия на кнопку удаления ордера"""

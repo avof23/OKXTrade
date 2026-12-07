@@ -467,7 +467,7 @@
     </property>
     <addaction name="actionTransfer"/>
     <addaction name="actionEarn"/>
-    <addaction name="actionOutput"/>
+    <addaction name="actionWithdrawal"/>
    </widget>
    <addaction name="menuAccount"/>
   </widget>
@@ -484,6 +484,11 @@
   <action name="actionOutput">
    <property name="text">
     <string>Output</string>
+   </property>
+  </action>
+  <action name="actionWithdrawal">
+   <property name="text">
+    <string>Withdrawal</string>
    </property>
   </action>
  </widget>
