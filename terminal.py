@@ -388,8 +388,13 @@ class OkxApiInterface:
         params = {}
         if ccy:
             params['ccy'] = ccy
-        result = self.staking_api.get_offers(**params)
 
+        result_offers = self.staking_api.get_offers(**params)
+        data = result_offers.get("data")
+
+        if not data:
+            return []
+        return data
 
     def send_stk_order(self, ccy, amt, ordid: str, ptype: str, side):
         """
