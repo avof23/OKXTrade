@@ -305,10 +305,8 @@ class OkxApiInterface:
             params['ccy'] = ccy
 
         result_earn_balance = self.savings_api.get_saving_balance(**params)
-        result_earn_balance2 = self.staking_api.get_activity_orders(ccy="POL")
-        result_earn_balance3 = self.savings_api.get_saving_balance(ccy="POL")
+        result_earn_balance2 = self.staking_api.get_activity_orders()
         print(result_earn_balance2)
-        print(result_earn_balance3)
 
         if result_earn_balance.get("code") != "0":
             error_msg = result_earn_balance.get('msg', 'Unknown error')
