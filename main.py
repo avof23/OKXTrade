@@ -171,13 +171,16 @@ class OKXEarnForm(QtWidgets.QDialog):
 
     def stk_order(self, side: str):
 
+        ticker = self.ui.editline_symbol.text().strip()
+        amount_crypto = self.ui.editline_amount.text().strip().replace(',', '.')
+        order_id = self.ui.editline_orderid.text().strip()
+        protocoltype = self.ui.editline_type.text().strip()
+
         if side == "purchase":
-            ticker = self.ui.editline_symbol.text().strip()
             if not ticker:
                 QMessageBox.critical(self, "Error", "Enter ticker (for example, USDT)")
                 return
 
-            amount_crypto = self.ui.editline_amount.text().strip().replace(',', '.')
             if not amount_crypto:
                 QMessageBox.critical(self, "Error", "Error, Please specify the order size.")
                 return
@@ -186,8 +189,6 @@ class OKXEarnForm(QtWidgets.QDialog):
                 return
 
         elif side == "cancel":
-            order_id = self.ui.editline_orderid.text().strip()
-            protocoltype = self.ui.editline_type.text().strip()
             if not order_id:
                 QMessageBox.critical(self, "Error", "Error, Please specify the order ID.")
                 return
@@ -206,7 +207,7 @@ class OKXEarnForm(QtWidgets.QDialog):
             self.ui.editline_amount.setText("")
             self.ui.editline_orderid.setText("")
             self.ui.editline_type.setText("")
-            self.result_message = f"Transfer successful! ID: {order_id}"
+            self.result_message = f"Operattion successful! ID: {order_id}"
             self.accept()
             QMessageBox.information(self, "Successful", "Successful place earn")
 
