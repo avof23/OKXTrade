@@ -109,8 +109,11 @@ class OkxApiInterface:
         if result_total.get("code") != "0":
             error_msg = result_total.get('msg', 'Unknown error')
             raise OKXAPIError(f"Error OKX: {error_msg}")
+        data = result_total.get("data")
+        if not data:
+            return 0
 
-        AssetValue = result_total.get("totalBal")
+        AssetValue = data[0]["totalBal"]
         return AssetValue
 
     def transfer_funds(self, currency: str, amount: str, direction: str = "to_trade"):

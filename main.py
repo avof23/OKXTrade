@@ -12,6 +12,7 @@ from QDesign.earn_iface import Ui_EarnDialog
 from terminal import OkxApiInterface, OKXAPIError
 
 format_balance = Decimal("0.00001")
+format_total = Decimal("0.01")
 app_name = "OKX Trading Assistant"
 __version__ = "1.3.0"
 
@@ -296,7 +297,7 @@ class OKXTradeMainWindow(QtWidgets.QMainWindow):
     def get_total(self):
         """Получение полного баланса аккаунта"""
         result = self.okx_client_api.get_asset_val()
-        formatted_value = str(Decimal(result).quantize(format_balance, rounding=ROUND_DOWN))
+        formatted_value = str(Decimal(result).quantize(format_total, rounding=ROUND_DOWN))
 
         self.ui.label_totalbalance.setText(f"Total: {formatted_value}")
 
@@ -530,6 +531,9 @@ class OKXTradeMainWindow(QtWidgets.QMainWindow):
             status_result = earn_form.result_message
             self.ui.statusbar.setStyleSheet("color: blue;")
             self.ui.statusbar.showMessage(status_result, 5000)
+
+    def open_output(self):
+        pass
 
     def on_cancel_clicked(self, ticker: str, order_id: str):
         """Обработчик нажатия на кнопку удаления ордера"""
