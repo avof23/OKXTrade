@@ -1,3 +1,6 @@
+# OKXTrade ver(1.4.0)
+- Get total asset value for account
+- Output transfer
 
 # OKXTrade ver(1.3.0)
 - history orders

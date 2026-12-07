@@ -290,19 +290,21 @@ class OkxApiInterface:
         :param to_addr: Адрес назначения из вашего Белого Списка
         :param chain: Точное название сети OKX, например 'USDT-TRC20', 'USDT-ERC20' или 'USDT-Arbitrum One'
         """
-        result = self.trade_api.withdrawal(
-            ccy=ccy,
-            amt=str(amt),
-            dest="4",  # "4" = On-chain вывод на внешний адрес
-            toAddr=to_addr,
-            chain=chain,
-            fee="1"  # Минимальная комиссия (для USDT TRC20 обычно "1").
-            # Можно передать значение комиссии сети или опустить, если OKX берет по умолчанию.
-        )
-
+        # result = self.trade_api.withdrawal(
+        #     ccy=ccy,
+        #     amt=str(amt),
+        #     dest="4",  # "4" = On-chain вывод на внешний адрес
+        #     toAddr=to_addr,
+        #     chain=chain,
+        #     fee="1"  # Минимальная комиссия (для USDT TRC20 обычно "1").
+        #     # Можно передать значение комиссии сети или опустить, если OKX берет по умолчанию.
+        # )
+        result = self.funding_api.get_withdrawal_history()
+        print(result)
         if result.get("code") != "0":
             error_msg = result.get('msg', 'Unknown error')
             raise OKXAPIError(f"Error OKX: {error_msg}")
+
         return True
 
     def earn_balance(self, ccy=None):

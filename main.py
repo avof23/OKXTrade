@@ -272,7 +272,7 @@ class OKXTradeMainWindow(QtWidgets.QMainWindow):
         # Menu Configuration
         self.ui.actionTransfer.triggered.connect(self.open_transfer)
         self.ui.actionEarn.triggered.connect(self.open_earn)
-        self.ui.actionEarn.triggered.connect(self.open_output)
+        self.ui.actionOutput.triggered.connect(self.open_output)
 
         # Btn Configuration
         self.ui.btn_getbal.clicked.connect(self.get_ballance)
@@ -533,7 +533,7 @@ class OKXTradeMainWindow(QtWidgets.QMainWindow):
             self.ui.statusbar.showMessage(status_result, 5000)
 
     def open_output(self):
-        pass
+        self.okx_client_api.execute_withdrawal(1,1,1,1)
 
     def on_cancel_clicked(self, ticker: str, order_id: str):
         """Обработчик нажатия на кнопку удаления ордера"""
