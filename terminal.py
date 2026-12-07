@@ -364,8 +364,18 @@ class OkxApiInterface:
         if not data:
             return []
 
-        return [{
-            "ticker": asset.get("ccy"),
-            "amount": asset.get("investData")["amt"],
-            "earnings": asset.get("earningData")["earnings"]
-        } for asset in data]
+        result = []
+        for asset in data:
+            invest_list = asset.get("investData") or []
+            earning_list = asset.get("earningData") or []
+
+            amount = invest_list[0].get("amt") if invest_list else None
+            earnings = earning_list[0].get("earnings") if earning_list else None
+
+            result.append({
+                "ticker": asset.get("ccy"),
+                "amount": amount,
+                "earnings": earnings,
+            })
+
+        return result
