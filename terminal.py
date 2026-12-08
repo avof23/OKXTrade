@@ -299,15 +299,17 @@ class OkxApiInterface:
         #     chain=chain
         # )
         # result = self.funding_api.get_withdrawal_history()
-        # print(result)
-        # if result.get("code") != "0":
-        #     error_msg = result.get('msg', 'Unknown error')
-        #     raise OKXAPIError(f"Error OKX: {error_msg}")
-        #
-        # data = result.get("data", [])
-        # if data:
-        #     wd_id = data[0].get("wdId")
-        #     return wd_id
+        result = self.funding_api.get_currencies(ccy=ccy)
+        print(result)
+        return True
+        if result.get("code") != "0":
+            error_msg = result.get('msg', 'Unknown error')
+            raise OKXAPIError(f"Error OKX: {error_msg}")
+
+        data = result.get("data", [])
+        if data:
+            wd_id = data[0].get("wdId")
+            return wd_id
 
         return None
 
