@@ -12,7 +12,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 class Ui_WithdrawDialog(object):
     def setupUi(self, WithdrawDialog):
         WithdrawDialog.setObjectName("WithdrawDialog")
-        WithdrawDialog.resize(400, 189)
+        WithdrawDialog.resize(549, 316)
         self.label_ccy = QtWidgets.QLabel(parent=WithdrawDialog)
         self.label_ccy.setGeometry(QtCore.QRect(10, 10, 58, 18))
         self.label_ccy.setObjectName("label_ccy")
@@ -38,10 +38,10 @@ class Ui_WithdrawDialog(object):
         self.editline_addr.setGeometry(QtCore.QRect(100, 100, 281, 26))
         self.editline_addr.setObjectName("editline_addr")
         self.btn_cancel = QtWidgets.QPushButton(parent=WithdrawDialog)
-        self.btn_cancel.setGeometry(QtCore.QRect(300, 150, 80, 26))
+        self.btn_cancel.setGeometry(QtCore.QRect(461, 280, 80, 26))
         self.btn_cancel.setObjectName("btn_cancel")
         self.btn_withdraw = QtWidgets.QPushButton(parent=WithdrawDialog)
-        self.btn_withdraw.setGeometry(QtCore.QRect(129, 150, 161, 26))
+        self.btn_withdraw.setGeometry(QtCore.QRect(290, 280, 161, 26))
         font = QtGui.QFont()
         font.setPointSize(10)
         font.setBold(True)
@@ -70,6 +70,14 @@ class Ui_WithdrawDialog(object):
         self.line.setFrameShape(QtWidgets.QFrame.Shape.HLine)
         self.line.setFrameShadow(QtWidgets.QFrame.Shadow.Sunken)
         self.line.setObjectName("line")
+        self.btn_getlim = QtWidgets.QPushButton(parent=WithdrawDialog)
+        self.btn_getlim.setGeometry(QtCore.QRect(460, 140, 80, 26))
+        self.btn_getlim.setObjectName("btn_getlim")
+        self.table_limits = QtWidgets.QTableWidget(parent=WithdrawDialog)
+        self.table_limits.setGeometry(QtCore.QRect(10, 140, 441, 131))
+        self.table_limits.setObjectName("table_limits")
+        self.table_limits.setColumnCount(0)
+        self.table_limits.setRowCount(0)
 
         self.retranslateUi(WithdrawDialog)
         QtCore.QMetaObject.connectSlotsByName(WithdrawDialog)
@@ -84,6 +92,7 @@ class Ui_WithdrawDialog(object):
         self.btn_cancel.setText(_translate("WithdrawDialog", "Cancel"))
         self.btn_withdraw.setText(_translate("WithdrawDialog", "Check !!! - Withdrawal"))
         self.label.setText(_translate("WithdrawDialog", "BTC-Bitcoin, ETH-ERC20, USDT-TRC20, USDT-ERC20, TRX-TRC20"))
+        self.btn_getlim.setText(_translate("WithdrawDialog", "Get Limit"))
 
 
 if __name__ == "__main__":

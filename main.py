@@ -79,6 +79,7 @@ class OKXWithdrowForm(QtWidgets.QDialog):
         self.api = api_client
         self.result_message = ""
 
+        self.ui.btn_getlim.clicked.connect(self.get_withdrawal_lim)
         self.ui.btn_withdraw.clicked.connect(self.send_withdrawal)
         self.ui.btn_cancel.clicked.connect(self.reject)
 
@@ -113,6 +114,40 @@ class OKXWithdrowForm(QtWidgets.QDialog):
         except OKXAPIError as e:
             QMessageBox.critical(self, "Error", str(e))
             return
+
+    def get_withdrawal_lim(self):
+        """Получение лимитов по выводам средств"""
+        self.ui.table_limits.clear()
+
+        self.ui.table_limits.setColumnCount(5)
+        self.ui.table_limits.setColumnWidth(0, 50)
+        self.ui.table_limits.setColumnWidth(1, 100)
+        self.ui.table_limits.setColumnWidth(2, 50)
+        self.ui.table_limits.setColumnWidth(3, 50)
+        self.ui.table_limits.setColumnWidth(4, 50)
+        self.ui.table_limits.setHorizontalHeaderLabels(["Ticker", "Chain", "Min WD", "max WD", "Fee"])
+
+        ccy = self.ui.editline_ccy.text().strip()
+        if not ccy:
+            QMessageBox.critical(self, "Error", "Enter ticker (for example, USDT)")
+            return
+        try:
+            data = self.api.get_withdraw_limits(ccy=ccy)
+        except OKXAPIError as e:
+            QMessageBox.critical(self, "Error", str(e))
+            return
+
+        self.ui.table_limits.setRowCount(len(data))
+
+        for row, record in enumerate(data):
+            for col, value in enumerate(record.values()):
+                if value is None:
+                    formatted_value = ""
+                elif col >= 2:
+                    formatted_value = str(Decimal(value).quantize(format_balance, rounding=ROUND_DOWN))
+                else:
+                    formatted_value = str(value)
+                self.ui.table_limits.setItem(row, col, QTableWidgetItem(formatted_value))
 
 
 class OKXEarnForm(QtWidgets.QDialog):

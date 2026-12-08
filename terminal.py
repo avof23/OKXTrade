@@ -290,7 +290,7 @@ class OkxApiInterface:
         :param to_addr: Адрес назначения из вашего Белого Списка
         :param chain: Точное название сети OKX, например 'USDT-TRC20', 'USDT-ERC20'
         """
-        print(f"ccy:{ccy} amt:{amt} to_addr:{to_addr} chain:{chain}")
+        print(f"Withdrawal: ccy:{ccy} amt:{amt} to_addr:{to_addr} chain:{chain}")
         result = self.funding_api.withdrawal(
             ccy=ccy,
             amt=str(amt),
@@ -299,8 +299,7 @@ class OkxApiInterface:
             chain=chain
         )
         # result = self.funding_api.get_withdrawal_history()
-        # result = self.funding_api.get_currencies(ccy=ccy)
-        print(result)
+        print(f"Result: {result}")
 
         if result.get("code") != "0":
             error_msg = result.get('msg', 'Unknown error')
@@ -312,6 +311,27 @@ class OkxApiInterface:
             return wd_id
 
         return None
+
+    def get_withdraw_limits(self, ccy):
+        """Получение лимитов для вывода средств"""
+        result_limit = self.funding_api.get_currencies(ccy=ccy)
+
+        if result_limit.get("code") != "0":
+            error_msg = result_limit.get('msg', 'Unknown error')
+            raise OKXAPIError(f"Error OKX: {error_msg}")
+
+        data = result_limit.get("data")
+
+        if not data:
+            return []
+
+        return [{
+            "ticker": asset.get("ccy"),
+            "chain": asset.get("chain"),
+            "minWd": asset.get("minWd"),
+            "maxWd": asset.get("maxWd"),
+            "Fee": asset.get("fee"),
+        } for asset in data]
 
     def earn_balance(self, ccy=None):
         """

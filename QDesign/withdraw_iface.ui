@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>400</width>
-    <height>189</height>
+    <width>549</width>
+    <height>316</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -108,8 +108,8 @@
   <widget class="QPushButton" name="btn_cancel">
    <property name="geometry">
     <rect>
-     <x>300</x>
-     <y>150</y>
+     <x>461</x>
+     <y>280</y>
      <width>80</width>
      <height>26</height>
     </rect>
@@ -121,8 +121,8 @@
   <widget class="QPushButton" name="btn_withdraw">
    <property name="geometry">
     <rect>
-     <x>129</x>
-     <y>150</y>
+     <x>290</x>
+     <y>280</y>
      <width>161</width>
      <height>26</height>
     </rect>
@@ -189,6 +189,29 @@
    </property>
    <property name="orientation">
     <enum>Qt::Horizontal</enum>
+   </property>
+  </widget>
+  <widget class="QPushButton" name="btn_getlim">
+   <property name="geometry">
+    <rect>
+     <x>460</x>
+     <y>140</y>
+     <width>80</width>
+     <height>26</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>Get Limit</string>
+   </property>
+  </widget>
+  <widget class="QTableWidget" name="table_limits">
+   <property name="geometry">
+    <rect>
+     <x>10</x>
+     <y>140</y>
+     <width>441</width>
+     <height>131</height>
+    </rect>
    </property>
   </widget>
  </widget>
