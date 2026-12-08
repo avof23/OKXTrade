@@ -291,17 +291,17 @@ class OkxApiInterface:
         :param chain: Точное название сети OKX, например 'USDT-TRC20', 'USDT-ERC20'
         """
         print(f"ccy:{ccy} amt:{amt} to_addr:{to_addr} chain:{chain}")
-        # result = self.funding_api.withdrawal(
-        #     ccy=ccy,
-        #     amt=str(amt),
-        #     dest="4",  # "4" = On-chain withdrawal to external address
-        #     toAddr=to_addr,
-        #     chain=chain
-        # )
+        result = self.funding_api.withdrawal(
+            ccy=ccy,
+            amt=str(amt),
+            dest="4",  # "4" = On-chain withdrawal to external address
+            toAddr=to_addr,
+            chain=chain
+        )
         # result = self.funding_api.get_withdrawal_history()
-        result = self.funding_api.get_currencies(ccy=ccy)
+        # result = self.funding_api.get_currencies(ccy=ccy)
         print(result)
-        return True
+
         if result.get("code") != "0":
             error_msg = result.get('msg', 'Unknown error')
             raise OKXAPIError(f"Error OKX: {error_msg}")
