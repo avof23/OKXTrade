@@ -122,8 +122,8 @@ class OKXWithdrowForm(QtWidgets.QDialog):
         self.ui.table_limits.setColumnCount(5)
         self.ui.table_limits.setColumnWidth(0, 50)
         self.ui.table_limits.setColumnWidth(1, 100)
-        self.ui.table_limits.setColumnWidth(2, 100)
-        self.ui.table_limits.setColumnWidth(3, 100)
+        self.ui.table_limits.setColumnWidth(2, 80)
+        self.ui.table_limits.setColumnWidth(3, 80)
         self.ui.table_limits.setColumnWidth(4, 100)
         self.ui.table_limits.setHorizontalHeaderLabels(["Ticker", "Chain", "Min WD", "max WD", "Fee"])
 
